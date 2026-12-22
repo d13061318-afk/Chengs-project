@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>顏塗中的發現 | Discovery in Pigment</title>
+  <!-- Load Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F1E7',
+            card: '#FFFDF9',
+            greenDark: '#233D2F',
+            greenMain: '#2C4C3B',
+            greenLight: '#4A6F5B',
+            woodDark: '#5C3A21',
+            woodMain: '#8C5E3C',
+            woodLight: '#D9C5A0',
+            ink: '#2B2623',
+            inkMuted: '#6E6259'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Vintage paper subtle dot texture */
+    body {
+      background-color: #F6F1E7;
+      color: #2B2623;
+      background-image: radial-gradient(rgba(140, 94, 60, 0.09) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    /* Custom wood-framed shadow */
+    .wood-card {
+      box-shadow: 0 6px 16px rgba(92, 58, 33, 0.1);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .wood-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(92, 58, 33, 0.16);
+    }
+    /* Custom range slider for Color Studio */
+    input[type="range"].pigment-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #D9C5A0;
+      outline: none;
+    }
+    input[type="range"].pigment-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2C4C3B;
+      border: 3px solid #FFFDF9;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    /* Smooth page view fade-in */
+    .page-view {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .page-view.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Toast notification */
+    .toast-enter {
+      animation: slideUp 0.25s ease forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER & NAVIGATION ==================== -->
+  <header class="bg-greenMain text-paper border-b-4 border-woodMain sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none">
+        <span class="w-10 h-10 rounded-full bg-greenDark border-2 border-woodLight flex items-center justify-center text-xl shadow-inner group-hover:scale-105 transition">
+          🎨
+        </span>
+        <div>
+          <span class="font-serif font-bold text-lg sm:text-xl text-woodLight tracking-wider block leading-tight" data-i18n="brand">顏塗中的發現</span>
+          <span class="text-[10px] tracking-widest text-paper/70 uppercase hidden sm:block">Since 1986 · Art Supply</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-6">
+        <button onclick="navigateTo('home')" data-page="home" class="nav-link py-1.5 text-sm font-medium border-b-2 border-transparent hover:text-woodLight hover:border-woodLight transition cursor-pointer" data-i18n="nav_home">首頁</button>
+        <button onclick="navigateTo('products')" data-page="products" class="nav-link py-1.5 text-sm font-medium border-b-2 border-transparent hover:text-woodLight hover:border-woodLight transition cursor-pointer" data-i18n="nav_products">商品總覽</button>
+        <button onclick="navigateTo('studio')" data-page="studio" class="nav-link py-1.5 text-sm font-medium border-b-2 border-transparent hover:text-woodLight hover:border-woodLight transition cursor-pointer" data-i18n="nav_studio">調色工坊</button>
+        <button onclick="navigateTo('workshops')" data-page="workshops" class="nav-link py-1.5 text-sm font-medium border-b-2 border-transparent hover:text-woodLight hover:border-woodLight transition cursor-pointer" data-i18n="nav_workshops">門市與工作坊</button>
+        <button onclick="navigateTo('about')" data-page="about" class="nav-link py-1.5 text-sm font-medium border-b-2 border-transparent hover:text-woodLight hover:border-woodLight transition cursor-pointer" data-i18n="nav_about">品牌故事</button>
+      </nav>
+
+      <!-- Right Tools: Language Switcher + Cart + Mobile Menu Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Language Switcher (繁中 / EN / 日本語) -->
+        <div class="flex bg-greenDark rounded-md border border-woodMain overflow-hidden text-xs">
+          <button onclick="applyLanguage('zh')" data-lang="zh" class="lang-btn px-2 sm:px-2.5 py-1.5 text-woodLight hover:bg-woodMain hover:text-card transition cursor-pointer font-medium">繁中</button>
+          <button onclick="applyLanguage('en')" data-lang="en" class="lang-btn px-2 sm:px-2.5 py-1.5 text-woodLight hover:bg-woodMain hover:text-card transition cursor-pointer font-medium">EN</button>
+          <button onclick="applyLanguage('ja')" data-lang="ja" class="lang-btn px-2 sm:px-2.5 py-1.5 text-woodLight hover:bg-woodMain hover:text-card transition cursor-pointer font-medium">日本語</button>
+        </div>
+
+        <!-- Cart Button -->
+        <button onclick="toggleCart(true)" class="bg-woodMain hover:bg-woodDark text-card px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-md text-sm font-medium flex items-center gap-1.5 transition shadow cursor-pointer">
+          <span>🧺</span>
+          <span class="hidden sm:inline" data-i18n="cart_title">購物籃</span>
+          <span id="cartCount" class="bg-paper text-woodDark text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" class="lg:hidden border border-woodLight text-woodLight rounded-md px-2.5 py-1.5 text-lg leading-none hover:bg-greenDark transition cursor-pointer" aria-label="Menu">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Collapsible Navigation -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-greenDark border-t border-woodMain/50 px-4 py-3 space-y-1">
+      <button onclick="navigateTo('home')" data-page="home" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-md text-sm hover:bg-greenMain transition cursor-pointer" data-i18n="nav_home">首頁</button>
+      <button onclick="navigateTo('products')" data-page="products" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-md text-sm hover:bg-greenMain transition cursor-pointer" data-i18n="nav_products">商品總覽</button>
+      <button onclick="navigateTo('studio')" data-page="studio" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-md text-sm hover:bg-greenMain transition cursor-pointer" data-i18n="nav_studio">調色工坊</button>
+      <button onclick="navigateTo('workshops')" data-page="workshops" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-md text-sm hover:bg-greenMain transition cursor-pointer" data-i18n="nav_workshops">門市與工作坊</button>
+      <button onclick="navigateTo('about')" data-page="about" class="mobile-nav-link block w-full text-left px-3 py-2.5 rounded-md text-sm hover:bg-greenMain transition cursor-pointer" data-i18n="nav_about">品牌故事</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT (MULTI-PAGE VIEWS) ==================== -->
+  <main class="flex-1">
+
+    <!-- 1. HOME PAGE VIEW -->
+    <section id="page-home" class="page-view active">
+      <!-- Vintage Signboard Hero -->
+      <div class="bg-gradient-to-br from-greenDark via-greenMain to-[#355A47] text-paper border-b-8 border-woodMain py-20 sm:py-28 px-4 text-center relative overflow-hidden">
+        <div class="max-w-3xl mx-auto relative z-10">
+          <div class="inline-block border border-woodLight/80 text-woodLight px-4 py-1 rounded-full text-xs tracking-widest mb-6 bg-greenDark/40" data-i18n="hero_tag">
+            Since 1986 · 復古畫材專門店
+          </div>
+          <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight text-card mb-6 whitespace-pre-line" data-i18n="hero_title">在顏料與木頭的香氣裡，
+遇見下一幅作品的靈感。</h1>
+          <p class="text-paper/85 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed" data-i18n="hero_desc">
+            精選歐日進口水彩、手工礦物顏料與溫潤木質畫具，無論是初學者或職業創作者，都能在這裡找到稱手的夥伴。
+          </p>
+          <div class="flex flex-wrap gap-4 justify-center">
+            <button onclick="navigateTo('products')" class="bg-woodMain hover:bg-woodDark text-card px-7 py-3 rounded-md font-medium shadow-lg transition cursor-pointer" data-i18n="hero_btn_shop">
+              瀏覽畫材商品
+            </button>
+            <button onclick="navigateTo('studio')" class="bg-transparent border-2 border-woodLight text-woodLight hover:bg-woodLight hover:text-greenDark px-7 py-3 rounded-md font-medium transition cursor-pointer" data-i18n="hero_btn_studio">
+              前往線上調色工坊
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explore by Medium -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+        <div class="text-center mb-12">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-greenDark" data-i18n="cat_title">按媒材探索</h2>
+          <div class="w-16 h-1 bg-woodMain mx-auto mt-3 rounded-full"></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+          <div onclick="filterAndGo('watercolor')" class="wood-card bg-card border border-woodLight border-t-4 border-t-woodMain rounded-lg p-7 text-center cursor-pointer">
+            <div class="w-14 h-14 mx-auto rounded-full bg-paper border border-woodLight flex items-center justify-center text-2xl mb-4">💧</div>
+            <h3 class="font-serif text-xl font-bold text-greenDark mb-2" data-i18n="cat_wc_title">透明水彩</h3>
+            <p class="text-inkMuted text-sm leading-relaxed" data-i18n="cat_wc_desc">色澤清透、擴散自然，適合風景與植物插畫。</p>
+          </div>
+          <div onclick="filterAndGo('oil')" class="wood-card bg-card border border-woodLight border-t-4 border-t-woodMain rounded-lg p-7 text-center cursor-pointer">
+            <div class="w-14 h-14 mx-auto rounded-full bg-paper border border-woodLight flex items-center justify-center text-2xl mb-4">🖌️</div>
+            <h3 class="font-serif text-xl font-bold text-greenDark mb-2" data-i18n="cat_oil_title">經典油畫</h3>
+            <p class="text-inkMuted text-sm leading-relaxed" data-i18n="cat_oil_desc">高濃度色粉研磨，保留厚實筆觸與木質調光澤。</p>
+          </div>
+          <div onclick="filterAndGo('paper')" class="wood-card bg-card border border-woodLight border-t-4 border-t-woodMain rounded-lg p-7 text-center cursor-pointer">
+            <div class="w-14 h-14 mx-auto rounded-full bg-paper border border-woodLight flex items-center justify-center text-2xl mb-4">📜</div>
+            <h3 class="font-serif text-xl font-bold text-greenDark mb-2" data-i18n="cat_sketch_title">素描與畫紙</h3>
+            <p class="text-inkMuted text-sm leading-relaxed" data-i18n="cat_sketch_desc">棉漿冷壓水彩紙與各硬度炭筆、原木素描筆。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured This Month -->
+      <div class="bg-[#EDE4D3] border-y border-woodLight py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="text-center mb-12">
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-greenDark" data-i18n="feat_title">本月店內精選</h2>
+            <p class="text-inkMuted text-sm mt-2" data-i18n="feat_sub">老師傅與駐店畫師本月最推薦的三款經典畫材</p>
+          </div>
+          <div id="featuredGrid" class="grid grid-cols-1 md:grid-cols-3 gap-7"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PRODUCTS PAGE VIEW -->
+    <section id="page-products" class="page-view py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10">
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-greenDark" data-i18n="prod_title">畫材商品總覽</h1>
+          <p class="text-inkMuted text-sm mt-2" data-i18n="prod_sub">精選復古色調顏料、手工畫紙與原木畫具</p>
+          <div class="w-16 h-1 bg-woodMain mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- Category Filter Buttons -->
+        <div class="flex flex-wrap justify-center gap-3 mb-10" id="productFilters">
+          <button onclick="setProductFilter('all')" data-filter="all" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-greenMain transition cursor-pointer" data-i18n="filter_all">全部商品</button>
+          <button onclick="setProductFilter('watercolor')" data-filter="watercolor" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-greenMain transition cursor-pointer" data-i18n="filter_wc">透明水彩</button>
+          <button onclick="setProductFilter('oil')" data-filter="oil" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-greenMain transition cursor-pointer" data-i18n="filter_oil">經典油畫</button>
+          <button onclick="setProductFilter('paper')" data-filter="paper" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-greenMain transition cursor-pointer" data-i18n="filter_paper">紙張筆具</button>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- 3. COLOR STUDIO PAGE VIEW (INTERACTIVE MIXER) -->
+    <section id="page-studio" class="page-view py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-10">
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-greenDark" data-i18n="studio_title">線上調色盤混色模擬</h1>
+          <p class="text-inkMuted text-sm mt-2 max-w-2xl mx-auto" data-i18n="studio_sub">挑選兩種基礎顏料並調整比例，即時預覽混色結果，並獲得對應的實體顏料推薦。</p>
+          <div class="w-16 h-1 bg-woodMain mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+          <!-- Left: Swatches & Ratio Slider -->
+          <div class="bg-card border border-woodLight border-t-4 border-t-woodMain rounded-xl p-6 sm:p-8 shadow-md">
+            <div class="mb-7">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-bold text-greenDark" data-i18n="studio_color_a">顏料 A</h3>
+                <span id="selectedLabelA" class="text-xs font-medium bg-paper border border-woodLight px-2.5 py-1 rounded text-woodDark"></span>
+              </div>
+              <div id="paletteA" class="grid grid-cols-4 gap-3"></div>
+            </div>
+
+            <div class="mb-7">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-bold text-greenDark" data-i18n="studio_color_b">顏料 B</h3>
+                <span id="selectedLabelB" class="text-xs font-medium bg-paper border border-woodLight px-2.5 py-1 rounded text-woodDark"></span>
+              </div>
+              <div id="paletteB" class="grid grid-cols-4 gap-3"></div>
+            </div>
+
+            <div class="bg-paper border border-dashed border-woodMain rounded-lg p-5">
+              <div class="flex justify-between items-center text-sm font-bold text-woodDark mb-3">
+                <span data-i18n="studio_ratio">混色比例（A : B）</span>
+                <span id="ratioLabel" class="font-mono bg-card px-2 py-0.5 rounded border border-woodLight">50% : 50%</span>
+              </div>
+              <input type="range" id="mixRatio" min="0" max="100" value="50" class="pigment-slider w-full">
+              <div class="flex justify-between text-xs text-inkMuted mt-2">
+                <span id="sliderLeftName">100% A</span>
+                <span id="sliderRightName">100% B</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Wooden Palette Result Panel -->
+          <div class="bg-[#E3D2B4] border-4 border-woodMain rounded-2xl p-6 sm:p-8 shadow-xl text-center">
+            <h3 class="font-serif text-xl font-bold text-woodDark mb-2" data-i18n="studio_result">調色結果</h3>
+
+            <div id="resultCircle" class="w-44 h-44 sm:w-52 sm:h-52 rounded-full mx-auto my-5 border-[7px] border-card shadow-2xl transition-colors duration-200"></div>
+
+            <div id="resultHex" class="inline-block bg-greenDark text-paper font-mono text-base px-4 py-1.5 rounded-md tracking-wider shadow mb-5">#000000</div>
+
+            <!-- Equation -->
+            <div class="flex flex-wrap justify-center items-center gap-2.5 text-sm font-medium text-woodDark mb-6">
+              <span class="inline-flex items-center gap-1.5 bg-card/70 px-2.5 py-1 rounded-full">
+                <span id="dotA" class="w-4 h-4 rounded-full border border-white inline-block"></span>
+                <span id="nameA"></span>
+              </span>
+              <span class="font-bold">＋</span>
+              <span class="inline-flex items-center gap-1.5 bg-card/70 px-2.5 py-1 rounded-full">
+                <span id="dotB" class="w-4 h-4 rounded-full border border-white inline-block"></span>
+                <span id="nameB"></span>
+              </span>
+            </div>
+
+            <!-- Recommendation Card -->
+            <div class="bg-card/90 border border-woodLight rounded-lg p-4 mb-5">
+              <p class="text-xs text-inkMuted mb-1" data-i18n="studio_recommend">推薦實體顏料組合：</p>
+              <p id="recommendText" class="font-serif font-bold text-greenDark text-base sm:text-lg"></p>
+            </div>
+
+            <button id="addPairBtn" class="w-full bg-greenMain hover:bg-greenLight text-card font-medium py-3.5 rounded-lg shadow-md transition cursor-pointer" data-i18n="studio_add_pair">
+              將這組顏料加入購物籃
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STORE & WORKSHOPS PAGE VIEW -->
+    <section id="page-workshops" class="page-view py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-12">
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-greenDark" data-i18n="ws_title">實體門市與工作坊</h1>
+          <p class="text-inkMuted text-sm mt-2" data-i18n="ws_sub">推開木門綠窗，聞著松節油與老紙張的香氣，一起體驗手作繪畫</p>
+          <div class="w-16 h-1 bg-woodMain mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+          <!-- Store Info & Workshop Schedule -->
+          <div class="lg:col-span-3 space-y-6">
+            <div class="bg-greenMain text-paper rounded-xl p-6 sm:p-8 border-b-4 border-woodMain shadow-md">
+              <h2 class="font-serif text-xl font-bold text-woodLight mb-4 flex items-center gap-2">
+                <span>🏡</span> <span data-i18n="ws_store_heading">老店門市資訊</span>
+              </h2>
+              <div class="space-y-2.5 text-sm sm:text-base text-paper/90">
+                <p><strong>📍</strong> <span data-i18n="footer_addr">台南市老街巷 42 號（木門綠窗）</span></p>
+                <p><strong>🕒</strong> <span data-i18n="footer_hours">週二至週日 11:00 - 20:00（週一公休）</span></p>
+                <p><strong>📞</strong> (06) 228-1986</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <h3 class="font-serif text-xl font-bold text-greenDark" data-i18n="ws_list_heading">近期繪畫工作坊</h3>
+              <div class="wood-card bg-card border border-woodLight border-l-4 border-l-greenMain rounded-lg p-5">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+                  <h4 class="font-serif font-bold text-lg text-greenDark" data-i18n="ws_c1_title">老屋水彩速寫班</h4>
+                  <span class="bg-paper text-woodDark text-xs font-bold px-2.5 py-1 rounded border border-woodLight">NT$ 1,280</span>
+                </div>
+                <p class="text-sm text-inkMuted mb-2" data-i18n="ws_c1_desc">帶著迷你水彩盒走進老街巷，練習紅磚與木窗的透明疊色技法（含棉漿水彩卡紙）。</p>
+                <p class="text-xs font-medium text-woodMain">🗓 2026 / 01 / 10 (六) 14:00 - 16:30</p>
+              </div>
+
+              <div class="wood-card bg-card border border-woodLight border-l-4 border-l-woodMain rounded-lg p-5">
+                <div class="flex flex-wrap justify-between items-start gap-2 mb-2">
+                  <h4 class="font-serif font-bold text-lg text-greenDark" data-i18n="ws_c2_title">礦物顏料研磨體驗</h4>
+                  <span class="bg-paper text-woodDark text-xs font-bold px-2.5 py-1 rounded border border-woodLight">NT$ 1,650</span>
+                </div>
+                <p class="text-sm text-inkMuted mb-2" data-i18n="ws_c2_desc">使用玻璃研磨杵與阿拉伯膠，親手將礦石色粉調成獨一無二的塊狀水彩帶回家。</p>
+                <p class="text-xs font-medium text-woodMain">🗓 2026 / 01 / 17 (六) 13:30 - 16:30</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Workshop Registration Form -->
+          <div class="lg:col-span-2 bg-card border border-woodLight border-t-4 border-t-woodMain rounded-xl p-6 sm:p-7 shadow-md h-fit">
+            <h3 class="font-serif text-xl font-bold text-greenDark mb-5" data-i18n="ws_form_title">線上報名表單</h3>
+            <form id="workshopForm" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-ink mb-1" data-i18n="form_name">姓名</label>
+                <input type="text" required class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-paper focus:outline-none focus:border-greenMain text-sm">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-ink mb-1" data-i18n="form_email">電子信箱</label>
+                <input type="email" required class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-paper focus:outline-none focus:border-greenMain text-sm">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-ink mb-1" data-i18n="ws_form_course">選擇課程</label>
+                <select class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-paper focus:outline-none focus:border-greenMain text-sm">
+                  <option value="sketch" data-i18n="ws_c1_title">老屋水彩速寫班</option>
+                  <option value="mineral" data-i18n="ws_c2_title">礦物顏料研磨體驗</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-ink mb-1" data-i18n="ws_form_people">報名人數</label>
+                <input type="number" min="1" max="6" value="1" required class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-paper focus:outline-none focus:border-greenMain text-sm">
+              </div>
+              <button type="submit" class="w-full bg-greenMain hover:bg-greenLight text-card font-medium py-3 rounded-md transition shadow cursor-pointer" data-i18n="ws_form_submit">
+                送出報名申請
+              </button>
+            </form>
+            <div id="wsSuccessMsg" class="hidden mt-4 p-3 rounded-md bg-greenMain/10 border border-greenMain text-greenDark text-sm text-center font-medium"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ABOUT PAGE VIEW -->
+    <section id="page-about" class="page-view py-14">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="text-center mb-12">
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold text-greenDark" data-i18n="about_title">品牌故事與採購聯絡</h1>
+          <p class="text-inkMuted text-sm mt-2" data-i18n="about_sub">始於 1986 年的老巷弄畫材行</p>
+          <div class="w-16 h-1 bg-woodMain mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="bg-card border border-woodLight border-t-4 border-t-woodMain rounded-xl p-6 sm:p-10 shadow-md mb-10">
+          <h2 class="font-serif text-2xl font-bold text-greenDark mb-6" data-i18n="about_story_heading">顏塗中的發現 · 沿革</h2>
+          <div class="border-l-2 border-woodMain pl-6 space-y-8">
+            <div class="relative">
+              <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-greenMain border-2 border-card"></span>
+              <span class="font-mono text-sm font-bold text-woodMain">1986</span>
+              <h3 class="font-serif font-bold text-lg text-greenDark mt-0.5" data-i18n="tl_1986_t">巷弄裡的木門綠窗</h3>
+              <p class="text-sm text-inkMuted mt-1 leading-relaxed" data-i18n="tl_1986_d">創辦人林師傅在台南老街開立第一間小型畫材鋪，親手刷上經典的墨綠色油漆木窗，專售進口水彩與原木畫架。</p>
+            </div>
+            <div class="relative">
+              <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-greenMain border-2 border-card"></span>
+              <span class="font-mono text-sm font-bold text-woodMain">2005</span>
+              <h3 class="font-serif font-bold text-lg text-greenDark mt-0.5" data-i18n="tl_2005_t">自研手工礦物色料</h3>
+              <p class="text-sm text-inkMuted mt-1 leading-relaxed" data-i18n="tl_2005_d">與在地美術老師合作，開始自行研磨小批量天然礦物塊狀水彩，深受建築與風景速寫創作者喜愛。</p>
+            </div>
+            <div class="relative">
+              <span class="absolute -left-[33px] top-1 w-4 h-4 rounded-full bg-woodMain border-2 border-card"></span>
+              <span class="font-mono text-sm font-bold text-woodMain">2026</span>
+              <h3 class="font-serif font-bold text-lg text-greenDark mt-0.5" data-i18n="tl_2026_t">數位調色工坊上線</h3>
+              <p class="text-sm text-inkMuted mt-1 leading-relaxed" data-i18n="tl_2026_d">推出「顏塗中的發現」線上 RWD 平台與互動調色模擬器，讓遠方的創作者也能感受挑顏料的樂趣。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bulk / School Inquiry Form -->
+        <div class="bg-[#EDE4D3] border border-woodLight rounded-xl p-6 sm:p-10 shadow-sm">
+          <h2 class="font-serif text-2xl font-bold text-greenDark mb-2" data-i18n="about_form_heading">企業／學校大宗採購詢價</h2>
+          <p class="text-sm text-inkMuted mb-6" data-i18n="about_form_sub">歡迎美術班、設計工作室或社團洽詢團體優惠與客製化畫材套組。</p>
+          <form id="contactForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-ink mb-1" data-i18n="form_name">聯絡人姓名</label>
+              <input type="text" required class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-card focus:outline-none focus:border-greenMain text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-ink mb-1" data-i18n="form_email">電子信箱</label>
+              <input type="email" required class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-card focus:outline-none focus:border-greenMain text-sm">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-ink mb-1" data-i18n="about_form_msg">採購需求說明</label>
+              <textarea rows="4" required class="w-full px-3.5 py-2.5 rounded-md border border-woodLight bg-card focus:outline-none focus:border-greenMain text-sm"></textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <button type="submit" class="bg-woodMain hover:bg-woodDark text-card font-medium px-8 py-3 rounded-md transition shadow cursor-pointer" data-i18n="about_form_submit">
+                送出詢價單
+              </button>
+            </div>
+          </form>
+          <div id="contactSuccessMsg" class="hidden mt-4 p-3 rounded-md bg-greenMain/10 border border-greenMain text-greenDark text-sm font-medium"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== OFFCANVAS SHOPPING BASKET ==================== -->
+  <div id="cartOverlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-sm bg-paper border-l-4 border-woodMain z-50 flex flex-col shadow-2xl transform translate-x-full transition-transform duration-300">
+    <div class="bg-greenMain text-paper px-5 py-4 flex items-center justify-between border-b-2 border-woodDark">
+      <h3 class="font-serif font-bold text-lg flex items-center gap-2">
+        <span>🧺</span> <span data-i18n="cart_title">購物籃</span>
+      </h3>
+      <button onclick="toggleCart(false)" class="text-2xl leading-none hover:text-woodLight cursor-pointer">&times;</button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="bg-[#EDE4D3] border-t-2 border-woodLight p-5">
+      <div class="flex justify-between items-center font-bold text-greenDark text-lg mb-4">
+        <span data-i18n="cart_total">總金額</span>
+        <span id="cartTotal">NT$ 0</span>
+      </div>
+      <button onclick="handleCheckout()" class="w-full bg-woodMain hover:bg-woodDark text-card font-medium py-3 rounded-md shadow transition cursor-pointer" data-i18n="cart_checkout">
+        前往結帳
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-greenDark text-paper border border-woodLight px-5 py-2.5 rounded-full shadow-xl text-sm z-[60] font-medium"></div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-greenDark text-woodLight border-t-4 border-woodMain mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div>
+          <h4 class="font-serif text-lg font-bold text-card mb-2" data-i18n="brand">顏塗中的發現</h4>
+          <p class="text-sm text-woodLight/85 leading-relaxed" data-i18n="footer_desc">藏在老巷弄裡的復古畫材行，陪你在每一次顏料塗抹中發現新驚喜。</p>
+        </div>
+        <div>
+          <h4 class="font-serif text-lg font-bold text-card mb-2" data-i18n="footer_info">門市資訊</h4>
+          <p class="text-sm text-woodLight/85 mb-1" data-i18n="footer_addr">台南市老街巷 42 號（木門綠窗）</p>
+          <p class="text-sm text-woodLight/85" data-i18n="footer_hours">週二至週日 11:00 - 20:00（週一公休）</p>
+        </div>
+        <div>
+          <h4 class="font-serif text-lg font-bold text-card mb-2" data-i18n="footer_links">快速導覽</h4>
+          <div class="flex flex-col items-start gap-1.5 text-sm">
+            <button onclick="navigateTo('products')" class="hover:text-card transition cursor-pointer" data-i18n="nav_products">商品總覽</button>
+            <button onclick="navigateTo('studio')" class="hover:text-card transition cursor-pointer" data-i18n="nav_studio">調色工坊</button>
+            <button onclick="navigateTo('workshops')" class="hover:text-card transition cursor-pointer" data-i18n="nav_workshops">門市與工作坊</button>
+            <button onclick="navigateTo('about')" class="hover:text-card transition cursor-pointer" data-i18n="nav_about">品牌故事</button>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-woodLight/20 pt-5 text-center text-xs text-woodLight/70">
+        © 2026 顏塗中的發現 (Discovery in Pigment) · RWD 響應式網站設計專題
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    /* === 1. Multi-language Dictionary (ZH / EN / JA) === */
+    const translations = {
+      zh: {
+        brand: "顏塗中的發現",
+        nav_home: "首頁",
+        nav_products: "商品總覽",
+        nav_studio: "調色工坊",
+        nav_workshops: "門市與工作坊",
+        nav_about: "品牌故事",
+        cart_title: "購物籃",
+        cart_total: "總金額",
+        cart_empty: "購物籃目前是空的",
+        cart_checkout: "前往結帳",
+        cart_remove: "移除",
+        cart_added: "已加入購物籃：",
+        checkout_msg: "感謝體驗！結帳功能為課堂專題展示用。",
+        footer_desc: "藏在老巷弄裡的復古畫材行，陪你在每一次顏料塗抹中發現新驚喜。",
+        footer_info: "門市資訊",
+        footer_addr: "台南市老街巷 42 號（木門綠窗）",
+        footer_hours: "週二至週日 11:00 - 20:00（週一公休）",
+        footer_links: "快速導覽",
+        hero_tag: "Since 1986 · 復古畫材專門店",
+        hero_title: "在顏料與木頭的香氣裡，\n遇見下一幅作品的靈感。",
+        hero_desc: "精選歐日進口水彩、手工礦物顏料與溫潤木質畫具，無論是初學者或職業創作者，都能在這裡找到稱手的夥伴。",
+        hero_btn_shop: "瀏覽畫材商品",
+        hero_btn_studio: "前往線上調色工坊",
+        cat_title: "按媒材探索",
+        cat_wc_title: "透明水彩",
+        cat_wc_desc: "色澤清透、擴散自然，適合風景與植物插畫。",
+        cat_oil_title: "經典油畫",
+        cat_oil_desc: "高濃度色粉研磨，保留厚實筆觸與木質調光澤。",
+        cat_sketch_title: "素描與畫紙",
+        cat_sketch_desc: "棉漿冷壓水彩紙與各硬度炭筆、原木素描筆。",
+        feat_title: "本月店內精選",
+        feat_sub: "老師傅與駐店畫師本月最推薦的三款經典畫材",
+        prod_title: "畫材商品總覽",
+        prod_sub: "精選復古色調顏料、手工畫紙與原木畫具",
+        filter_all: "全部商品",
+        filter_wc: "透明水彩",
+        filter_oil: "經典油畫",
+        filter_paper: "紙張筆具",
+        btn_add_cart: "加入購物籃",
+        studio_title: "線上調色盤混色模擬",
+        studio_sub: "挑選兩種基礎顏料並調整比例，即時預覽混色結果，並獲得對應的實體顏料推薦。",
+        studio_color_a: "顏料 A",
+        studio_color_b: "顏料 B",
+        studio_ratio: "混色比例（A : B）",
+        studio_result: "調色結果",
+        studio_recommend: "推薦實體顏料組合：",
+        studio_add_pair: "將這組顏料加入購物籃",
+        ws_title: "實體門市與工作坊",
+        ws_sub: "推開木門綠窗，聞著松節油與老紙張的香氣，一起體驗手作繪畫",
+        ws_store_heading: "老店門市資訊",
+        ws_list_heading: "近期繪畫工作坊",
+        ws_c1_title: "老屋水彩速寫班",
+        ws_c1_desc: "帶著迷你水彩盒走進老街巷，練習紅磚與木窗的透明疊色技法（含棉漿水彩卡紙）。",
+        ws_c2_title: "礦物顏料研磨體驗",
+        ws_c2_desc: "使用玻璃研磨杵與阿拉伯膠，親手將礦石色粉調成獨一無二的塊狀水彩帶回家。",
+        ws_form_title: "線上報名表單",
+        form_name: "姓名",
+        form_email: "電子信箱",
+        ws_form_course: "選擇課程",
+        ws_form_people: "報名人數",
+        ws_form_submit: "送出報名申請",
+        ws_success: "報名申請已送出！我們將於 24 小時內寄送確認信給您。",
+        about_title: "品牌故事與採購聯絡",
+        about_sub: "始於 1986 年的老巷弄畫材行",
+        about_story_heading: "顏塗中的發現 · 沿革",
+        tl_1986_t: "巷弄裡的木門綠窗",
+        tl_1986_d: "創辦人林師傅在台南老街開立第一間小型畫材鋪，親手刷上經典的墨綠色油漆木窗，專售進口水彩與原木畫架。",
+        tl_2005_t: "自研手工礦物色料",
+        tl_2005_d: "與在地美術老師合作，開始自行研磨小批量天然礦物塊狀水彩，深受建築與風景速寫創作者喜愛。",
+        tl_2026_t: "數位調色工坊上線",
+        tl_2026_d: "推出「顏塗中的發現」線上 RWD 平台與互動調色模擬器，讓遠方的創作者也能感受挑顏料的樂趣。",
+        about_form_heading: "企業／學校大宗採購詢價",
+        about_form_sub: "歡迎美術班、設計工作室或社團洽詢團體優惠與客製化畫材套組。",
+        about_form_msg: "採購需求說明",
+        about_form_submit: "送出詢價單",
+        contact_success: "詢價單已送出！專人將於兩個工作天內與您聯繫。"
+      },
+      en: {
+        brand: "Discovery in Pigment",
+        nav_home: "Home",
+        nav_products: "Products",
+        nav_studio: "Color Studio",
+        nav_workshops: "Workshops",
+        nav_about: "About",
+        cart_title: "Basket",
+        cart_total: "Total",
+        cart_empty: "Your basket is empty",
+        cart_checkout: "Checkout",
+        cart_remove: "Remove",
+        cart_added: "Added to basket: ",
+        checkout_msg: "Thank you for trying our demo checkout!",
+        footer_desc: "A vintage art supply shop tucked in an old alley, inspiring discoveries in every brushstroke.",
+        footer_info: "Store Info",
+        footer_addr: "No. 42, Old Alley, Tainan (Green Window)",
+        footer_hours: "Tue - Sun 11:00 - 20:00 (Closed Mon)",
+        footer_links: "Quick Links",
+        hero_tag: "Since 1986 · Vintage Art Supply",
+        hero_title: "Where scent of wood & pigment\nmeets your next masterpiece.",
+        hero_desc: "Curated Japanese & European watercolors, mineral pigments, and wooden art tools for beginners and professionals.",
+        hero_btn_shop: "Browse Supplies",
+        hero_btn_studio: "Try Color Mixer",
+        cat_title: "Explore by Medium",
+        cat_wc_title: "Watercolors",
+        cat_wc_desc: "Transparent tones with natural blooming, ideal for landscapes.",
+        cat_oil_title: "Classic Oils",
+        cat_oil_desc: "Richly milled pigments for textured strokes and warm sheen.",
+        cat_sketch_title: "Paper & Sketch",
+        cat_sketch_desc: "100% cotton cold-press paper and cedarwood sketching pencils.",
+        feat_title: "Featured This Month",
+        feat_sub: "Three classic supplies recommended by our resident artists.",
+        prod_title: "All Art Supplies",
+        prod_sub: "Curated vintage pigments, handmade paper & wooden tools",
+        filter_all: "All",
+        filter_wc: "Watercolor",
+        filter_oil: "Oil Paint",
+        filter_paper: "Paper & Tools",
+        btn_add_cart: "Add to Basket",
+        studio_title: "Interactive Color Mixer",
+        studio_sub: "Pick two base pigments and adjust the ratio to preview the blend and recommended set.",
+        studio_color_a: "Pigment A",
+        studio_color_b: "Pigment B",
+        studio_ratio: "Mixing Ratio (A : B)",
+        studio_result: "Mixed Result",
+        studio_recommend: "Recommended Pair:",
+        studio_add_pair: "Add This Pair to Basket",
+        ws_title: "Store & Workshops",
+        ws_sub: "Step through the green wooden door and enjoy hands-on painting sessions.",
+        ws_store_heading: "Visit Our Shop",
+        ws_list_heading: "Upcoming Workshops",
+        ws_c1_title: "Old Alley Watercolor Sketching",
+        ws_c1_desc: "Walk through historic lanes with a pocket palette and practice transparent layering.",
+        ws_c2_title: "Mineral Pigment Grinding",
+        ws_c2_desc: "Hand-grind mineral powders with gum arabic to craft your own watercolor pan.",
+        ws_form_title: "Online Registration",
+        form_name: "Name",
+        form_email: "Email",
+        ws_form_course: "Select Workshop",
+        ws_form_people: "Participants",
+        ws_form_submit: "Submit Registration",
+        ws_success: "Registration received! We will email your confirmation within 24 hours.",
+        about_title: "About & Bulk Inquiry",
+        about_sub: "Serving artists from an old alley since 1986",
+        about_story_heading: "Our Heritage",
+        tl_1986_t: "The Green Window Shop",
+        tl_1986_d: "Founded by Master Lin in Tainan, painted in signature forest green with handcrafted wooden shelves.",
+        tl_2005_t: "Handmade Mineral Pigments",
+        tl_2005_d: "Collaborated with local teachers to hand-grind small-batch mineral watercolor pans.",
+        tl_2026_t: "Digital Color Studio",
+        tl_2026_d: "Launched our responsive online shop and interactive mixer for artists everywhere.",
+        about_form_heading: "School & Studio Bulk Inquiry",
+        about_form_sub: "Contact us for educational discounts or custom curated supply kits.",
+        about_form_msg: "Inquiry Details",
+        about_form_submit: "Send Inquiry",
+        contact_success: "Inquiry submitted! Our team will reply within 2 business days."
+      },
+      ja: {
+        brand: "顔料の中の発見",
+        nav_home: "ホーム",
+        nav_products: "商品一覧",
+        nav_studio: "調色工房",
+        nav_workshops: "店舗・WS",
+        nav_about: "私たちについて",
+        cart_title: "買い物かご",
+        cart_total: "合計金額",
+        cart_empty: "買い物かごは空です",
+        cart_checkout: "レジへ進む",
+        cart_remove: "削除",
+        cart_added: "かごに追加しました：",
+        checkout_msg: "体験ありがとうございます！決済機能はデモ用です。",
+        footer_desc: "古い路地に佇むレトロな画材店。一筆ごとに新しい発見をお届けします。",
+        footer_info: "店舗情報",
+        footer_addr: "台南市老街巷42号（緑の窓が目印）",
+        footer_hours: "火〜日 11:00 - 20:00（月曜定休）",
+        footer_links: "クイックリンク",
+        hero_tag: "Since 1986 · レトロ画材専門店",
+        hero_title: "木と絵の具の香りに包まれて、\n次の作品のインスピレーションを。",
+        hero_desc: "欧州や日本の水彩絵具、天然鉱物顔料、温かみのある木製画材を厳選。初心者からプロまで満足できる一品です。",
+        hero_btn_shop: "商品を見る",
+        hero_btn_studio: "調色シミュレーター",
+        cat_title: "画材から探す",
+        cat_wc_title: "透明水彩",
+        cat_wc_desc: "透明感と自然な広がりが魅力。風景や植物画に最適です。",
+        cat_oil_title: "クラシック油絵具",
+        cat_oil_desc: "高濃度顔料で練り上げ、重厚な筆致と上品な艶を表現。",
+        cat_sketch_title: "スケッチ・画用紙",
+        cat_sketch_desc: "コットン100%水彩紙と杉材デッサン鉛筆のラインナップ。",
+        feat_title: "今月のおすすめ",
+        feat_sub: "店主と常駐アーティストが厳選した定番画材3選",
+        prod_title: "商品一覧",
+        prod_sub: "レトロな色調の絵の具、手漉き紙、木製画材",
+        filter_all: "すべて",
+        filter_wc: "透明水彩",
+        filter_oil: "油絵具",
+        filter_paper: "紙・筆具",
+        btn_add_cart: "かごに入れる",
+        studio_title: "オンライン調色パレット",
+        studio_sub: "2つの基本色を選んで比率を調整すると、混色結果とおすすめの実物セットを表示します。",
+        studio_color_a: "絵具 A",
+        studio_color_b: "絵具 B",
+        studio_ratio: "混色比率（A : B）",
+        studio_result: "調色結果",
+        studio_recommend: "おすすめの組み合わせ：",
+        studio_add_pair: "この2色セットをかごに入れる",
+        ws_title: "店舗情報・ワークショップ",
+        ws_sub: "緑の木扉を開けて、絵の具と紙の香りに包まれる体験を。",
+        ws_store_heading: "店舗アクセス",
+        ws_list_heading: "開催予定ワークショップ",
+        ws_c1_title: "路地裏水彩スケッチ講座",
+        ws_c1_desc: "小さな水彩セットを持って古い街並みを歩き、透明水彩の重ね塗りを学びます。",
+        ws_c2_title: "天然鉱物顔料づくり体験",
+        ws_c2_desc: "ガラス棒とアラビアゴムを使い、オリジナルの固形水彩を作ってお持ち帰り。",
+        ws_form_title: "お申し込みフォーム",
+        form_name: "お名前",
+        form_email: "メールアドレス",
+        ws_form_course: "希望コース",
+        ws_form_people: "参加人数",
+        ws_form_submit: "申し込む",
+        ws_success: "お申し込みを受け付けました！24時間以内に確認メールをお送りします。",
+        about_title: "ブランドストーリー",
+        about_sub: "1986年創業、路地裏の小さな画材店",
+        about_story_heading: "沿革",
+        tl_1986_t: "緑の窓の画材店オープン",
+        tl_1986_d: "台南の古い路地に創業者・林氏が創業。深緑のペンキで塗られた木窓が地域の目印に。",
+        tl_2005_t: "手作り鉱物顔料の開発",
+        tl_2005_d: "地元の美術教師と協力し、少量生産の天然鉱物水彩の研磨をスタート。",
+        tl_2026_t: "デジタル調色工房公開",
+        tl_2026_d: "オンラインRWDショップと調色シミュレーターを公開し、全国の作家へ届けています。",
+        about_form_heading: "法人・学校向け大口注文",
+        about_form_sub: "美術部やデザイン事務所向けの団体割引・特注セットのご相談を承ります。",
+        about_form_msg: "お問い合わせ内容",
+        about_form_submit: "送信する",
+        contact_success: "お問い合わせを受け付けました。2営業日以内にご連絡いたします。"
+      }
+    };
+
+    /* === 2. Product Catalog Data === */
+    const productsData = [
+      {
+        id: "p1",
+        category: "watercolor",
+        featured: true,
+        code: "PG17 · 復古墨綠",
+        gradient: "linear-gradient(120deg, #2C4C3B, #4A6F5B)",
+        name: { zh: "手工研磨塊狀水彩（森林綠）", en: "Handmade Watercolor Pan (Forest Green)", ja: "手作り固形水彩（フォレストグリーン）" },
+        desc: { zh: "高透明礦物色料，適合層層疊染老屋木窗與苔蘚。", en: "Transparent mineral pigment ideal for foliage & windows.", ja: "透明感の高い鉱物顔料。苔や木窓の描写に最適。" },
+        price: 420
+      },
+      {
+        id: "p2",
+        category: "oil",
+        featured: true,
+        code: "PY43 · 胡桃木棕",
+        gradient: "linear-gradient(120deg, #8C5E3C, #C29166)",
+        name: { zh: "專家級油畫顏料（焦茶褐）", en: "Artist Oil Paint (Burnt Walnut)", ja: "専門家用油絵具（ウォルナット）" },
+        desc: { zh: "溫潤大地色系，遮蓋力極佳，附贈原木調色棒。", en: "Warm earth tone with high opacity and wooden stirrer.", ja: "温かみのあるアースカラー。高い隠蔽力。" },
+        price: 580
+      },
+      {
+        id: "p3",
+        category: "paper",
+        featured: true,
+        code: "300g · 100% Cotton",
+        gradient: "linear-gradient(120deg, #D9C5A0, #F6F1E7)",
+        lightText: false,
+        name: { zh: "老匠棉漿冷壓水彩本（16開）", en: "100% Cotton Cold-Press Sketchbook", ja: "コットン100%冷圧水彩スケッチブック" },
+        desc: { zh: "手工裝訂木質硬殼封面，耐水洗不易起毛球。", en: "Hand-bound hardcover, handles heavy washes smoothly.", ja: "手製本ハードカバー、重ね塗りに強い水彩紙。" },
+        price: 650
+      },
+      {
+        id: "p4",
+        category: "watercolor",
+        featured: false,
+        code: "PB29 · 經典群青",
+        gradient: "linear-gradient(120deg, #2A4B7C, #4D74A8)",
+        name: { zh: "礦物顆粒水彩（群青藍）", en: "Granulating Watercolor (Ultramarine)", ja: "粒状化水彩（ウルトラマリン）" },
+        desc: { zh: "乾燥後呈現迷人的自然沉澱紋理，適合天空與暗部。", en: "Natural granulation texture for skies and shadows.", ja: "自然な沈殿テクスチャーが空や影の表現に最適。" },
+        price: 380
+      },
+      {
+        id: "p5",
+        category: "oil",
+        featured: false,
+        code: "PR83 · 茜草紅",
+        gradient: "linear-gradient(120deg, #7C2222, #A63232)",
+        name: { zh: "復古色料油畫管（茜草紅）", en: "Vintage Oil Tube (Alizarin Crimson)", ja: "レトロ油絵具（アリザリンクリムソン）" },
+        desc: { zh: "深邃優雅的寶石紅調，適合古典靜物與光影罩染。", en: "Deep elegant crimson ideal for glazing and still life.", ja: "深みのある赤色。静物画やグレーズに。" },
+        price: 520
+      },
+      {
+        id: "p6",
+        category: "paper",
+        featured: false,
+        code: "Set of 6 · Cedarwood",
+        gradient: "linear-gradient(120deg, #5C3A21, #8C5E3C)",
+        name: { zh: "原木炭筆素描套組（6入）", en: "Cedarwood Charcoal Pencil Set (6pcs)", ja: "杉材デッサン木炭鉛筆（6本組）" },
+        desc: { zh: "精選雪松木筆身搭配 2B-6B 碳芯，附復古綠帆布捲。", en: "2B-6B cores with a vintage green canvas roll.", ja: "2B〜6Bの芯、深緑のキャンバスロール付き。" },
+        price: 490
+      }
+    ];
+
+    /* === 3. Color Studio Base Pigments === */
+    const pigments = [
+      { name: { zh: "群青藍", en: "Ultramarine", ja: "群青" }, hex: "#2A4B7C", price: 280 },
+      { name: { zh: "檸檬黃", en: "Lemon Yellow", ja: "レモンイエロー" }, hex: "#E6C84C", price: 280 },
+      { name: { zh: "茜草紅", en: "Alizarin Red", ja: "茜色" }, hex: "#A63232", price: 320 },
+      { name: { zh: "森林綠", en: "Forest Green", ja: "フォレストグリーン" }, hex: "#2C4C3B", price: 300 },
+      { name: { zh: "赭石黃", en: "Yellow Ochre", ja: "黄土色" }, hex: "#C68B3C", price: 260 },
+      { name: { zh: "焦茶褐", en: "Burnt Umber", ja: "焦茶" }, hex: "#6B4226", price: 260 },
+      { name: { zh: "鈦白", en: "Titanium White", ja: "チタニウムホワイト" }, hex: "#F5F2EB", price: 220 },
+      { name: { zh: "松煙黑", en: "Pine Soot Black", ja: "松煙墨" }, hex: "#2B2623", price: 240 }
+    ];
+
+    /* === 4. App State === */
+    let currentLang = localStorage.getItem("yantu_lang") || "zh";
+    let currentPage = "home";
+    let currentFilter = "all";
+    let cart = JSON.parse(localStorage.getItem("yantu_cart") || "[]");
+    let colorA = pigments[0];
+    let colorB = pigments[1];
+
+    /* === 5. Navigation (Multi-Page View Switching) === */
+    function navigateTo(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll(".page-view").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.add("active");
+
+      // Highlight active desktop nav link
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        const isActive = btn.dataset.page === pageId;
+        btn.classList.toggle("text-woodLight", isActive);
+        btn.classList.toggle("border-woodLight", isActive);
+        btn.classList.toggle("border-transparent", !isActive);
+      });
+
+      // Highlight active mobile nav link
+      document.querySelectorAll(".mobile-nav-link").forEach(btn => {
+        btn.classList.toggle("bg-greenMain", btn.dataset.page === pageId);
+        btn.classList.toggle("text-woodLight", btn.dataset.page === pageId);
+      });
+
+      // Close mobile menu and scroll to top
+      document.getElementById("mobileMenu").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    }
+
+    function filterAndGo(category) {
+      setProductFilter(category);
+      navigateTo("products");
+    }
+
+    /* === 6. Language Switching === */
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("yantu_lang", lang);
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.classList.toggle("bg-woodMain", active);
+        btn.classList.toggle("text-card", active);
+      });
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (translations[lang] && translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+
+      renderFeatured();
+      renderProducts();
+      updateMix();
+      renderCart();
+    }
+
+    /* === 7. Render Product Cards === */
+    function createProductCardHTML(p) {
+      const textColorClass = p.lightText === false ? "text-woodDark" : "text-white drop-shadow";
+      const safeName = p.name[currentLang].replace(/'/g, "\\'");
+      return `
+        <div class="wood-card bg-card border border-woodLight border-t-4 border-t-woodMain rounded-xl p-5 flex flex-col">
+          <div class="h-36 rounded-lg border border-woodLight mb-4 flex items-end p-3 ${textColorClass} text-xs font-bold tracking-wider" style="background: ${p.gradient};">
+            ${p.code}
+          </div>
+          <h3 class="font-serif font-bold text-lg text-greenDark leading-snug">${p.name[currentLang]}</h3>
+          <p class="text-sm text-inkMuted mt-2 flex-1 leading-relaxed">${p.desc[currentLang]}</p>
+          <div class="text-woodMain font-bold text-lg my-4">NT$ ${p.price.toLocaleString()}</div>
+          <button onclick="addToCart('${safeName}', ${p.price})" class="w-full bg-greenMain hover:bg-greenLight text-card text-sm font-medium py-2.5 rounded-md transition cursor-pointer">
+            ${translations[currentLang].btn_add_cart}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFeatured() {
+      const grid = document.getElementById("featuredGrid");
+      if (!grid) return;
+      grid.innerHTML = productsData.filter(p => p.featured).map(createProductCardHTML).join("");
+    }
+
+    function setProductFilter(category) {
+      currentFilter = category;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const active = btn.dataset.filter === category;
+        btn.classList.toggle("bg-greenMain", active);
+        btn.classList.toggle("text-card", active);
+        btn.classList.toggle("bg-transparent", !active);
+        btn.classList.toggle("text-greenMain", !active);
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      if (!grid) return;
+      const list = currentFilter === "all" ? productsData : productsData.filter(p => p.category === currentFilter);
+      grid.innerHTML = list.map(createProductCardHTML).join("");
+    }
+
+    /* === 8. Interactive Color Studio Mixer === */
+    function hexToRgb(hex) {
+      const num = parseInt(hex.replace("#", ""), 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map(x => Math.round(x).toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    function buildPalette(containerId, isA) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      pigments.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "h-12 rounded-lg border-2 border-card shadow-md transition-transform hover:scale-105 cursor-pointer relative";
+        btn.style.backgroundColor = p.hex;
+        btn.title = p.name[currentLang];
+        const isSelected = (isA && colorA.hex === p.hex) || (!isA && colorB.hex === p.hex);
+        if (isSelected) {
+          btn.classList.add("ring-2", "ring-greenDark", "ring-offset-2", "scale-105");
+        }
+        btn.addEventListener("click", () => {
+          if (isA) colorA = p; else colorB = p;
+          buildPalette("paletteA", true);
+          buildPalette("paletteB", false);
+          updateMix();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateMix() {
+      const ratioA = parseInt(document.getElementById("mixRatio").value, 10);
+      const ratioB = 100 - ratioA;
+      document.getElementById("ratioLabel").textContent = `${ratioA}% : ${ratioB}%`;
+
+      const rgbA = hexToRgb(colorA.hex);
+      const rgbB = hexToRgb(colorB.hex);
+      const wA = ratioA / 100;
+      const wB = ratioB / 100;
+
+      const mixedHex = rgbToHex(
+        rgbA.r * wA + rgbB.r * wB,
+        rgbA.g * wA + rgbB.g * wB,
+        rgbA.b * wA + rgbB.b * wB
+      );
+
+      document.getElementById("resultCircle").style.backgroundColor = mixedHex;
+      document.getElementById("resultHex").textContent = mixedHex;
+      document.getElementById("dotA").style.backgroundColor = colorA.hex;
+      document.getElementById("dotB").style.backgroundColor = colorB.hex;
+
+      const nameA = colorA.name[currentLang];
+      const nameB = colorB.name[currentLang];
+      document.getElementById("nameA").textContent = nameA;
+      document.getElementById("nameB").textContent = nameB;
+      document.getElementById("selectedLabelA").textContent = nameA;
+      document.getElementById("selectedLabelB").textContent = nameB;
+      document.getElementById("sliderLeftName").textContent = `100% ${nameA}`;
+      document.getElementById("sliderRightName").textContent = `100% ${nameB}`;
+
+      const pairPrice = colorA.price + colorB.price;
+      document.getElementById("recommendText").textContent = `${nameA} + ${nameB} (NT$ ${pairPrice})`;
+    }
+
+    /* === 9. Shopping Basket & Toast === */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      toast.classList.add("toast-enter");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2200);
+    }
+
+    function saveCart() {
+      localStorage.setItem("yantu_cart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function addToCart(name, price) {
+      cart.push({ id: Date.now() + Math.random(), name, price });
+      saveCart();
+      showToast(`${translations[currentLang].cart_added}${name}`);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(item => item.id !== id);
+      saveCart();
+    }
+
+    function toggleCart(open) {
+      const drawer = document.getElementById("cartDrawer");
+      const overlay = document.getElementById("cartOverlay");
+      if (open) {
+        overlay.classList.remove("hidden");
+        drawer.classList.remove("translate-x-full");
+      } else {
+        overlay.classList.add("hidden");
+        drawer.classList.add("translate-x-full");
+      }
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.length;
+      const itemsEl = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<p class="text-inkMuted text-sm text-center py-10">${translations[currentLang].cart_empty}</p>`;
+        totalEl.textContent = "NT$ 0";
+        return;
+      }
+
+      let total = 0;
+      itemsEl.innerHTML = cart.map(item => {
+        total += item.price;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-card p-3 rounded-lg border border-woodLight">
+            <div class="min-w-0">
+              <h4 class="text-sm font-bold text-greenDark truncate">${item.name}</h4>
+              <p class="text-xs font-medium text-woodMain mt-0.5">NT$ ${item.price.toLocaleString()}</p>
+            </div>
+            <button onclick="removeFromCart(${item.id})" class="text-xs text-inkMuted hover:text-red-700 border border-woodLight hover:border-red-300 px-2.5 py-1 rounded transition cursor-pointer shrink-0">
+              ${translations[currentLang].cart_remove}
+            </button>
+          </div>
+        `;
+      }).join("");
+      totalEl.textContent = `NT$ ${total.toLocaleString()}`;
+    }
+
+    function handleCheckout() {
+      showToast(translations[currentLang].checkout_msg);
+      toggleCart(false);
+    }
+
+    /* === 10. Initialization === */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Color Studio events
+      document.getElementById("mixRatio").addEventListener("input", updateMix);
+      document.getElementById("addPairBtn").addEventListener("click", () => {
+        const pairName = `${colorA.name[currentLang]} + ${colorB.name[currentLang]}`;
+        addToCart(pairName, colorA.price + colorB.price);
+      });
+
+      // Workshop form submission
+      document.getElementById("workshopForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("wsSuccessMsg");
+        msg.textContent = translations[currentLang].ws_success;
+        msg.classList.remove("hidden");
+        e.target.reset();
+        showToast(translations[currentLang].ws_success);
+      });
+
+      // Contact inquiry form submission
+      document.getElementById("contactForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const msg = document.getElementById("contactSuccessMsg");
+        msg.textContent = translations[currentLang].contact_success;
+        msg.classList.remove("hidden");
+        e.target.reset();
+        showToast(translations[currentLang].contact_success);
+      });
+
+      // Build UI
+      buildPalette("paletteA", true);
+      buildPalette("paletteB", false);
+      setProductFilter("all");
+      applyLanguage(currentLang);
+      navigateTo("home");
+    });
+  </script>
+</body>
+</html>
